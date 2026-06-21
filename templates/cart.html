@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart - Luxora{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a href="{{ url_for('home') }}" class="hover:text-primary-600">Home</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-gray-800 font-medium">Shopping Cart</span>
+    </nav>
+
+    <h1 class="text-2xl font-bold text-gray-900 mb-8">Shopping Cart</h1>
+
+    {% if cart %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Cart Items -->
+        <div class="lg:col-span-2 space-y-4">
+            {% for item_id, item in cart.items() %}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex flex-col sm:flex-row gap-4" id="cart-item-{{ item_id }}">
+                <div class="w-20 h-20 bg-gray-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <img src="{{ item.image }}" alt="{{ item.name }}" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="font-semibold text-gray-800">{{ item.name }}</h3>
+                            <p class="text-sm text-gray-500">${{ "%.2f"|format(item.price) }} each</p>
+                        </div>
+                        <button onclick="removeItem({{ item_id }})" class="text-gray-400 hover:text-red-500 transition-colors p-1" title="Remove">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between mt-3">
+                        <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden">
+                            <button onclick="updateItem({{ item_id}}, {{ item.quantity - 1 }})" class="px-3 py-1.5 text-gray-600 hover:bg-gray-50 transition-colors">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                            </button>
+                            <span class="px-3 py-1.5 text-sm font-medium border-x border-gray-200">{{ item.quantity }}</span>
+                            <button onclick="updateItem({{ item_id}}, {{ item.quantity + 1 }})" class="px-3 py-1.5 text-gray-600 hover:bg-gray-50 transition-colors">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6"/></svg>
+                            </button>
+                        </div>
+                        <span class="font-bold text-gray-900">${{ "%.2f"|format(item.price * item.quantity) }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <button onclick="clearCart()" class="text-sm text-gray-500 hover:text-red-500 transition-colors mt-2">Clear Cart</button>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-24">
+                <h2 class="text-lg font-bold text-gray-900 mb-4">Order Summary</h2>
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between text-gray-600">
+                        <span>Subtotal ({{ cart.values()|sum(attribute='quantity') }} items)</span>
+                        <span>${{ "%.2f"|format(subtotal) }}</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Tax (10%)</span>
+                        <span>${{ "%.2f"|format(subtotal * 0.10) }}</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Shipping</span>
+                        <span class="text-green-600 font-medium">Free</span>
+                    </div>
+                    <hr class="border-gray-100">
+                    <div class="flex justify-between text-lg font-bold text-gray-900">
+                        <span>Total</span>
+                        <span>${{ "%.2f"|format(subtotal * 1.10) }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('checkout') }}" class="mt-6 block w-full bg-primary-500 text-white py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors text-center">
+                    Proceed to Checkout
+                </a>
+                <a href="{{ url_for('products') }}" class="mt-3 block text-center text-sm text-gray-500 hover:text-primary-600 transition-colors">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-20 bg-white rounded-2xl border border-gray-100">
+        <div class="text-6xl mb-4">🛒</div>
+        <h2 class="text-xl font-semibold text-gray-800 mb-2">Your cart is empty</h2>
+        <p class="text-gray-500 mb-6">Looks like you haven't added any items yet.</p>
+        <a href="{{ url_for('products') }}" class="inline-flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-primary-600 transition-colors">
+            Start Shopping
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateItem(productId, quantity) {
+    if (quantity < 1) { removeItem(productId); return; }
+    fetch('{{ url_for("update_cart") }}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'product_id=' + productId + '&quantity=' + quantity
+    }).then(r => r.json()).then(data => {
+        if (data.success) location.reload();
+    });
+}
+
+function removeItem(productId) {
+    fetch('{{ url_for("remove_from_cart", product_id=0) }}'.replace('0', productId), { method: 'POST' })
+    .then(r => r.json()).then(data => {
+        if (data.success) location.reload();
+    });
+}
+
+function clearCart() {
+    if (!confirm('Clear all items from your cart?')) return;
+    fetch('{{ url_for("clear_cart") }}', { method: 'POST' })
+    .then(r => r.json()).then(data => {
+        if (data.success) location.reload();
+    });
+}
+</script>
+{% endblock %}

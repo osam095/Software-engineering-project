@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed - Luxora{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="text-center">
+        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Order Confirmed!</h1>
+        <p class="text-gray-500 mb-2">Thank you for your purchase.</p>
+        <p class="text-lg font-mono font-bold text-primary-600 mb-8">Order #{{ order.order_number }}</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <!-- Order Info -->
+        <div class="p-6 border-b border-gray-100">
+            <div class="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <span class="text-gray-500">Status</span>
+                    <p class="font-medium text-gray-800">{{ order.status }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Date</span>
+                    <p class="font-medium text-gray-800">{{ order.created_at }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Payment</span>
+                    <p class="font-medium text-gray-800">{{ order.payment_method }}</p>
+                </div>
+                <div>
+                    <span class="text-gray-500">Delivery</span>
+                    <p class="font-medium text-gray-800 capitalize">{{ order.delivery_method }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="p-6 border-b border-gray-100">
+            <h3 class="font-semibold text-gray-800 mb-2">Shipping Address</h3>
+            <p class="text-sm text-gray-600">{{ order.shipping_address }}<br>{{ order.city }}, {{ order.state }} {{ order.zip_code }}<br>{{ order.country }}</p>
+        </div>
+
+        <!-- Order Items -->
+        <div class="p-6 border-b border-gray-100">
+            <h3 class="font-semibold text-gray-800 mb-4">Order Items</h3>
+            <div class="space-y-3">
+                {% for item in items %}
+                <div class="flex items-center justify-between text-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="text-gray-500">x{{ item.quantity }}</span>
+                        <span class="text-gray-800">{{ item.product_name }}</span>
+                    </div>
+                    <span class="font-medium text-gray-800">${{ "%.2f"|format(item.product_price * item.quantity) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Totals -->
+        <div class="p-6 bg-gray-50">
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between text-gray-600">
+                    <span>Subtotal</span>
+                    <span>${{ "%.2f"|format(order.subtotal) }}</span>
+                </div>
+                <div class="flex justify-between text-gray-600">
+                    <span>Tax</span>
+                    <span>${{ "%.2f"|format(order.tax) }}</span>
+                </div>
+                <div class="flex justify-between text-gray-600">
+                    <span>Shipping</span>
+                    <span>${{ "%.2f"|format(order.shipping_cost) }}</span>
+                </div>
+                <hr class="border-gray-200">
+                <div class="flex justify-between text-lg font-bold text-gray-900">
+                    <span>Total</span>
+                    <span>${{ "%.2f"|format(order.total) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-4 mt-8 justify-center">
+        <a href="{{ url_for('products') }}" class="inline-flex items-center justify-center gap-2 bg-primary-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors">
+            Continue Shopping
+        </a>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('account') }}" class="inline-flex items-center justify-center gap-2 border border-gray-200 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-colors">
+            View My Orders
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

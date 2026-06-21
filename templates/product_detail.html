@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - Luxora{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20">
+
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-sm text-gray-400 mb-8 animate-fade-up">
+        <a href="{{ url_for('home') }}" class="hover:text-primary-500 transition-colors">Home</a>
+        <svg class="w-3.5 h-3.5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <a href="{{ url_for('products', category=product.category_slug) }}" class="hover:text-primary-500 transition-colors">{{ product.category_name }}</a>
+        <svg class="w-3.5 h-3.5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-gray-600 font-medium">{{ product.name }}</span>
+    </nav>
+
+    <!-- Main Product Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+
+        <!-- Product Image Gallery -->
+        <div class="animate-fade-up" style="animation-delay: 0.05s">
+            <div class="relative group">
+                <!-- Main Image -->
+                <div class="relative bg-gradient-to-br from-gray-50 to-gray-100 rounded-3xl overflow-hidden aspect-square shadow-lg shadow-gray-200/50">
+                    <img src="{{ product.image }}" alt="{{ product.name }}"
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                         id="main-image">
+                    <!-- Badges -->
+                    <div class="absolute top-4 left-4 flex flex-col gap-2">
+                        {% if product.featured %}
+                        <span class="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg shadow-amber-500/30">Featured</span>
+                        {% endif %}
+                        {% if product.stock < 10 and product.stock > 0 %}
+                        <span class="bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg shadow-rose-500/30">Only {{ product.stock }} left</span>
+                        {% elif product.stock == 0 %}
+                        <span class="bg-gradient-to-r from-gray-600 to-gray-700 text-white text-xs font-bold px-3 py-1.5 rounded-full">Sold Out</span>
+                        {% endif %}
+                    </div>
+                    <!-- Wishlist button -->
+                    {% if current_user.is_authenticated %}
+                    <form action="{{ url_for('add_to_wishlist', product_id=product.id) }}" method="POST" class="wishlist-form absolute top-4 right-4">
+                        <button type="submit" class="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md hover:bg-white hover:scale-110 transition-all duration-200 {% if in_wishlist %}text-rose-500{% else %}text-gray-400 hover:text-rose-500{% endif %}" title="Add to Wishlist">
+                            <svg class="w-5 h-5" fill="{% if in_wishlist %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="animate-fade-up" style="animation-delay: 0.15s">
+            <!-- Category Badge -->
+            <div class="inline-flex items-center gap-2 bg-primary-50 text-primary-700 text-xs font-semibold px-3 py-1.5 rounded-full mb-4">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+                <a href="{{ url_for('products', category=product.category_slug) }}" class="hover:text-primary-900 transition-colors">{{ product.category_name }}</a>
+            </div>
+
+            <!-- Product Name -->
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 leading-tight">{{ product.name }}</h1>
+
+            <!-- Rating -->
+            <div class="flex items-center gap-3 mt-4">
+                <div class="flex items-center gap-0.5">
+                    {% for i in range(5) %}
+                    {% if i < product.rating|round(0)|int %}
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    {% elif i < product.rating %}
+                    <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    {% else %}
+                    <svg class="w-5 h-5 text-gray-200" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                <span class="text-sm text-gray-500">{{ product.rating }} out of 5</span>
+                <span class="text-sm text-gray-300">|</span>
+                <span class="text-sm text-gray-500">{{ product.review_count }} reviews</span>
+            </div>
+
+            <!-- Divider -->
+            <div class="border-t border-gray-100 my-6"></div>
+
+            <!-- Price -->
+            <div class="flex items-end gap-3">
+                <span class="text-4xl font-bold text-gray-900">${{ "%.2f"|format(product.price) }}</span>
+                {% if product.stock > 0 %}
+                <span class="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-1">
+                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                    In Stock
+                </span>
+                {% else %}
+                <span class="inline-flex items-center gap-1.5 text-sm font-medium text-red-600 bg-red-50 px-3 py-1 rounded-full mb-1">
+                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                    Out of Stock
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Description -->
+            <p class="text-gray-600 mt-6 leading-relaxed text-base">{{ product.description }}</p>
+
+            <!-- Quantity & Add to Cart -->
+            <div class="mt-8 space-y-4">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <!-- Quantity Selector -->
+                    <div class="flex items-center bg-gray-50 rounded-2xl overflow-hidden border border-gray-200 focus-within:border-primary-300 focus-within:ring-2 focus-within:ring-primary-100 transition-all">
+                        <button onclick="updateQty(-1)" class="w-12 h-12 flex items-center justify-center text-gray-500 hover:text-primary-600 hover:bg-primary-50 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                        </button>
+                        <input type="number" id="qty" value="1" min="1" max="{{ product.stock }}" class="w-14 text-center bg-transparent py-3 text-sm font-semibold text-gray-800 focus:outline-none">
+                        <button onclick="updateQty(1)" class="w-12 h-12 flex items-center justify-center text-gray-500 hover:text-primary-600 hover:bg-primary-50 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Add to Cart Button -->
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" class="add-to-cart-form flex-1">
+                        <input type="hidden" name="quantity" id="quantity-input" value="1">
+                        <button type="submit" {% if product.stock == 0 %}disabled{% endif %}
+                            class="w-full h-12 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-2xl font-semibold hover:from-primary-700 hover:to-primary-800 transition-all duration-200 flex items-center justify-center gap-2.5 shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none active:scale-[0.98]">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+                            Add to Cart
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Buy Now hint -->
+                <p class="text-xs text-gray-400 text-center">Free shipping on orders over $50</p>
+            </div>
+
+            <!-- Divider -->
+            <div class="border-t border-gray-100 my-6"></div>
+
+            <!-- Features Grid -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50/80 hover:bg-primary-50/50 transition-colors">
+                    <div class="w-9 h-9 bg-primary-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4.5 h-4.5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-gray-800">Free Shipping</p>
+                        <p class="text-[10px] text-gray-400">Orders over $50</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50/80 hover:bg-primary-50/50 transition-colors">
+                    <div class="w-9 h-9 bg-primary-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4.5 h-4.5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-gray-800">Easy Returns</p>
+                        <p class="text-[10px] text-gray-400">30-day policy</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50/80 hover:bg-primary-50/50 transition-colors">
+                    <div class="w-9 h-9 bg-primary-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4.5 h-4.5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-gray-800">Secure Payment</p>
+                        <p class="text-[10px] text-gray-400">SSL encrypted</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50/80 hover:bg-primary-50/50 transition-colors">
+                    <div class="w-9 h-9 bg-primary-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4.5 h-4.5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-gray-800">24/7 Support</p>
+                        <p class="text-[10px] text-gray-400">Always here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="mt-20 animate-fade-up" style="animation-delay: 0.25s">
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">Customer Reviews</h2>
+                <p class="text-sm text-gray-400 mt-1">{{ product.review_count }} reviews for this product</p>
+            </div>
+            {% if current_user.is_authenticated %}
+            <button onclick="document.getElementById('review-form').classList.toggle('hidden')" class="text-sm font-medium text-primary-600 hover:text-primary-700 bg-primary-50 px-4 py-2 rounded-xl hover:bg-primary-100 transition-colors">
+                Write a Review
+            </button>
+            {% endif %}
+        </div>
+
+        {% if current_user.is_authenticated %}
+        <div id="review-form" class="hidden bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 transition-all">
+            <h3 class="font-semibold text-gray-800 mb-4">Share your experience</h3>
+            <form action="{{ url_for('add_review', product_id=product.id) }}" method="POST">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="text-sm text-gray-500">Your Rating:</span>
+                    <div class="flex gap-1" id="rating-stars">
+                        {% for i in range(1, 6) %}
+                        <button type="button" onclick="setRating({{ i }})" class="rating-star text-gray-300 hover:text-amber-400 transition-all hover:scale-125" data-value="{{ i }}">
+                            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        </button>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="rating" id="rating-input" value="0">
+                </div>
+                <textarea name="comment" rows="3" placeholder="Tell us what you think about this product..." required
+                    class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 resize-none transition-all"></textarea>
+                <div class="flex justify-end mt-3">
+                    <button type="submit" class="bg-gradient-to-r from-primary-600 to-primary-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium hover:from-primary-700 hover:to-primary-800 transition-all shadow-md shadow-primary-500/20">Submit Review</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if reviews %}
+        <div class="space-y-4">
+            {% for review in reviews %}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-md shadow-primary-500/20">{{ review.username[0]|upper if review.username else 'G' }}</div>
+                        <div>
+                            <span class="font-semibold text-gray-800 text-sm">{{ review.username if review.username else 'Guest' }}</span>
+                            <p class="text-xs text-gray-400">{{ review.created_at }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-0.5">
+                        {% for i in range(review.rating) %}
+                        <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        {% endfor %}
+                    </div>
+                </div>
+                <p class="text-gray-600 text-sm leading-relaxed">{{ review.comment }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-16 bg-white rounded-2xl border border-dashed border-gray-200">
+            <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            </div>
+            <p class="text-gray-500 font-medium">No reviews yet</p>
+            <p class="text-sm text-gray-400 mt-1">Be the first to share your thoughts!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Related Products -->
+    {% if related %}
+    <div class="mt-20 animate-fade-up" style="animation-delay: 0.35s">
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">You May Also Like</h2>
+                <p class="text-sm text-gray-400 mt-1">Similar products from {{ product.category_name }}</p>
+            </div>
+            <a href="{{ url_for('products', category=product.category_slug) }}" class="text-sm font-medium text-primary-600 hover:text-primary-700 flex items-center gap-1 transition-colors">
+                View All
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {% for product in related %}
+            {% include "components/product_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateQty(delta) {
+    const input = document.getElementById('qty');
+    let val = parseInt(input.value) + delta;
+    val = Math.max(1, Math.min(val, {{ product.stock }}));
+    input.value = val;
+    document.getElementById('quantity-input').value = val;
+}
+
+document.getElementById('qty').addEventListener('change', function() {
+    let val = Math.max(1, Math.min(parseInt(this.value) || 1, {{ product.stock }}));
+    this.value = val;
+    document.getElementById('quantity-input').value = val;
+});
+
+function setRating(value) {
+    document.getElementById('rating-input').value = value;
+    document.querySelectorAll('.rating-star').forEach((star, i) => {
+        star.classList.toggle('text-amber-400', i < value);
+        star.classList.toggle('text-gray-300', i >= value);
+        star.classList.toggle('scale-110', i < value);
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Checkout - Luxora{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a href="{{ url_for('home') }}" class="hover:text-primary-600">Home</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <a href="{{ url_for('cart') }}" class="hover:text-primary-600">Cart</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-gray-800 font-medium">Checkout</span>
+    </nav>
+
+    <!-- Progress Steps -->
+    <div class="flex items-center justify-center gap-4 mb-10">
+        <div class="flex items-center gap-2 text-primary-600 font-medium text-sm">
+            <div class="w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center text-xs font-bold">1</div>
+            <span class="hidden sm:inline">Shipping</span>
+        </div>
+        <div class="w-8 h-px bg-gray-300"></div>
+        <div class="flex items-center gap-2 text-gray-400 text-sm">
+            <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-xs font-bold">2</div>
+            <span class="hidden sm:inline">Payment</span>
+        </div>
+        <div class="w-8 h-px bg-gray-300"></div>
+        <div class="flex items-center gap-2 text-gray-400 text-sm">
+            <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-xs font-bold">3</div>
+            <span class="hidden sm:inline">Confirmation</span>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('checkout') }}" id="checkout-form" novalidate>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Shipping & Payment Form -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Shipping Information -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        Shipping Information
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+                            <input type="text" name="name" required
+                                value="{{ current_user.username if current_user.is_authenticated else '' }}"
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all" placeholder="John Doe">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                            <input type="email" name="email" required
+                                value="{{ current_user.email if current_user.is_authenticated else '' }}"
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all" placeholder="john@example.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Phone *</label>
+                            <input type="tel" name="phone" required
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all" placeholder="+1 (555) 000-0000">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Address *</label>
+                            <input type="text" name="address" required
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all" placeholder="123 Main Street">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">City *</label>
+                            <input type="text" name="city" required
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all" placeholder="New York">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">State *</label>
+                            <input type="text" name="state" required
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all" placeholder="NY">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">ZIP Code *</label>
+                            <input type="text" name="zip_code" required
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all" placeholder="10001">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Country *</label>
+                            <input type="text" name="country" required value="USA"
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Method -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+                        Delivery Method
+                    </h2>
+                    <div class="space-y-3">
+                        <label class="flex items-center gap-4 p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-primary-300 transition-colors has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50">
+                            <input type="radio" name="delivery_method" value="standard" checked class="w-4 h-4 text-primary-500 focus:ring-primary-500">
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">Standard Shipping</div>
+                                <div class="text-sm text-gray-500">5-7 business days</div>
+                            </div>
+                            <span class="font-semibold text-green-600">Free</span>
+                        </label>
+                        <label class="flex items-center gap-4 p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-primary-300 transition-colors has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50">
+                            <input type="radio" name="delivery_method" value="express" class="w-4 h-4 text-primary-500 focus:ring-primary-500">
+                            <div class="flex-1">
+                                <div class="font-medium text-gray-800">Express Shipping</div>
+                                <div class="text-sm text-gray-500">2-3 business days</div>
+                            </div>
+                            <span class="font-semibold text-gray-800">$9.99</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                        Payment Method
+                    </h2>
+                    <div class="space-y-3">
+                        <label class="flex items-center gap-4 p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-primary-300 transition-colors has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50">
+                            <input type="radio" name="payment_method" value="Cash on Delivery" checked class="w-4 h-4 text-primary-500 focus:ring-primary-500">
+                            <div>
+                                <div class="font-medium text-gray-800">Cash on Delivery</div>
+                                <div class="text-sm text-gray-500">Pay when you receive your order</div>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-4 p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-primary-300 transition-colors has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50">
+                            <input type="radio" name="payment_method" value="Simulated Payment" class="w-4 h-4 text-primary-500 focus:ring-primary-500">
+                            <div>
+                                <div class="font-medium text-gray-800">Simulated Payment</div>
+                                <div class="text-sm text-gray-500">Demo payment (no real charges)</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-24">
+                    <h2 class="text-lg font-bold text-gray-900 mb-4">Order Summary</h2>
+                    <div class="space-y-3 max-h-64 overflow-y-auto mb-4">
+                        {% for item_id, item in cart.items() %}
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <img src="{{ item.image }}" alt="{{ item.name }}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-gray-800 truncate">{{ item.name }}</p>
+                                <p class="text-xs text-gray-500">Qty: {{ item.quantity }}</p>
+                            </div>
+                            <span class="text-sm font-medium text-gray-800">${{ "%.2f"|format(item.price * item.quantity) }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <hr class="border-gray-100 mb-4">
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Subtotal</span>
+                            <span>${{ "%.2f"|format(subtotal) }}</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Tax (10%)</span>
+                            <span>${{ "%.2f"|format(subtotal * 0.10) }}</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Shipping</span>
+                            <span>Calculated at checkout</span>
+                        </div>
+                        <hr class="border-gray-100">
+                        <div class="flex justify-between text-lg font-bold text-gray-900">
+                            <span>Total</span>
+                            <span>${{ "%.2f"|format(subtotal * 1.10) }}</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="mt-6 w-full bg-primary-500 text-white py-3 rounded-xl font-semibold hover:bg-primary-600 transition-colors flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        Place Order
+                    </button>
+                    <p class="text-xs text-gray-400 text-center mt-3">By placing your order, you agree to our Terms of Service.</p>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Client-side form validation
+document.getElementById('checkout-form').addEventListener('submit', function(e) {
+    let valid = true;
+    const fields = this.querySelectorAll('[required]');
+    fields.forEach(field => {
+        field.classList.remove('border-red-400', 'ring-red-100');
+        if (!field.value.trim()) {
+            field.classList.add('border-red-400', 'ring-red-100');
+            valid = false;
+        }
+    });
+    // Email validation
+    const email = this.querySelector('[name="email"]');
+    if (email && email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+        email.classList.add('border-red-400', 'ring-red-100');
+        valid = false;
+    }
+    if (!valid) {
+        e.preventDefault();
+        showToast('Please fill in all required fields.', 'error');
+    }
+});
+</script>
+{% endblock %}

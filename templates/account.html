@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}My Account - Luxora{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a href="{{ url_for('home') }}" class="hover:text-primary-600">Home</a>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-gray-800 font-medium">My Account</span>
+    </nav>
+
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Welcome, {{ current_user.username }}!</h1>
+            <p class="text-gray-500">{{ current_user.email }}</p>
+        </div>
+        <a href="{{ url_for('logout') }}" class="inline-flex items-center gap-2 text-red-500 hover:text-red-600 text-sm font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Logout
+        </a>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-1 bg-gray-100 rounded-xl p-1 mb-8 w-fit">
+        <button onclick="showTab('orders')" id="tab-orders" class="px-6 py-2.5 rounded-lg text-sm font-medium transition-colors bg-white text-gray-900 shadow-sm">Orders</button>
+        <button onclick="showTab('wishlist')" id="tab-wishlist" class="px-6 py-2.5 rounded-lg text-sm font-medium transition-colors text-gray-600 hover:text-gray-800">Wishlist</button>
+    </div>
+
+    <!-- Orders Tab -->
+    <div id="panel-orders">
+        {% if orders %}
+        <div class="space-y-4">
+            {% for order in orders %}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <div>
+                        <span class="font-mono font-bold text-primary-600">{{ order.order_number }}</span>
+                        <span class="text-sm text-gray-500 ml-3">{{ order.created_at }}</span>
+                    </div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold
+                        {% if order.status == 'Delivered' %}bg-green-100 text-green-700
+                        {% elif order.status == 'Shipped' %}bg-blue-100 text-blue-700
+                        {% else %}bg-amber-100 text-amber-700{% endif %}">
+                        {{ order.status }}
+                    </span>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-gray-600">{{ order.delivery_method|capitalize }} | {{ order.payment_method }}</span>
+                    <span class="font-bold text-gray-900">${{ "%.2f"|format(order.total) }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-16 bg-white rounded-xl border border-gray-100">
+            <div class="text-5xl mb-4">📦</div>
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">No orders yet</h3>
+            <p class="text-gray-500 mb-6">Start shopping to see your orders here.</p>
+            <a href="{{ url_for('products') }}" class="inline-flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-primary-600 transition-colors">Browse Products</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Wishlist Tab -->
+    <div id="panel-wishlist" class="hidden">
+        {% if wishlist %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for product in wishlist %}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 relative">
+                <form action="{{ url_for('remove_from_wishlist', product_id=product.id) }}" method="POST" class="wishlist-remove-form absolute top-3 right-3">
+                    <button type="submit" class="text-accent-500 hover:text-accent-600 transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    </button>
+                </form>
+                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="flex items-center gap-4">
+                    <div class="w-16 h-16 bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        <img src="{{ product.image }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <h3 class="font-medium text-gray-800 text-sm">{{ product.name }}</h3>
+                        <p class="text-primary-600 font-bold">${{ "%.2f"|format(product.price) }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-16 bg-white rounded-xl border border-gray-100">
+            <div class="text-5xl mb-4">💝</div>
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Wishlist is empty</h3>
+            <p class="text-gray-500 mb-6">Save items you love for later.</p>
+            <a href="{{ url_for('products') }}" class="inline-flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-primary-600 transition-colors">Browse Products</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showTab(tab) {
+    document.getElementById('panel-orders').classList.toggle('hidden', tab !== 'orders');
+    document.getElementById('panel-wishlist').classList.toggle('hidden', tab !== 'wishlist');
+    document.getElementById('tab-orders').classList.toggle('bg-white', tab === 'orders');
+    document.getElementById('tab-orders').classList.toggle('text-gray-900', tab === 'orders');
+    document.getElementById('tab-orders').classList.toggle('shadow-sm', tab === 'orders');
+    document.getElementById('tab-wishlist').classList.toggle('bg-white', tab === 'wishlist');
+    document.getElementById('tab-wishlist').classList.toggle('text-gray-900', tab === 'wishlist');
+    document.getElementById('tab-wishlist').classList.toggle('shadow-sm', tab === 'wishlist');
+}
+</script>
+{% endblock %}
